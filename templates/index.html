@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aether // User Management Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Vanilla CSS Custom Style -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Background Decorative Gradients -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="glass-panel header-panel">
+            <div class="header-logo">
+                <span class="logo-icon"><i class="fa-solid fa-circle-nodes"></i></span>
+                <div>
+                    <h1>AETHER</h1>
+                    <p class="subtitle">User Analytics & Database Hub</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="open-add-modal-btn" class="btn btn-primary btn-glow">
+                    <i class="fa-solid fa-plus"></i> Add New User
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Section -->
+        <section class="stats-grid">
+            <div class="glass-panel stat-card">
+                <div class="stat-icon icon-blue"><i class="fa-solid fa-users"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Total Registered</span>
+                    <h3 id="stat-total-users">0</h3>
+                </div>
+            </div>
+            <div class="glass-panel stat-card">
+                <div class="stat-icon icon-purple"><i class="fa-solid fa-chart-line"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Average Age</span>
+                    <h3 id="stat-avg-age">0.0</h3>
+                </div>
+            </div>
+            <div class="glass-panel stat-card">
+                <div class="stat-icon icon-emerald"><i class="fa-solid fa-globe"></i></div>
+                <div class="stat-info">
+                    <span class="stat-label">Unique Domains</span>
+                    <h3 id="stat-domains">0</h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Control -->
+        <section class="control-panel glass-panel">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="search-input" placeholder="Search by name or email address...">
+                <button id="clear-search-btn" class="clear-btn" style="display:none;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </section>
+
+        <!-- Main User List Table -->
+        <main class="glass-panel table-panel">
+            <div class="table-wrapper">
+                <table class="user-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User Name</th>
+                            <th>Email Address</th>
+                            <th>Age</th>
+                            <th class="actions-header">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="user-table-body">
+                        <!-- Dynamic content injected by JavaScript -->
+                        <tr class="table-loading">
+                            <td colspan="5">
+                                <div class="spinner-container">
+                                    <div class="spinner"></div>
+                                    <p>Connecting to SQLite Database...</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Form (Add & Edit User) -->
+    <div id="user-modal" class="modal-overlay">
+        <div class="glass-panel modal-content animate-slide-up">
+            <div class="modal-header">
+                <h2 id="modal-title">Add New User</h2>
+                <button id="close-modal-btn" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="user-form">
+                <input type="hidden" id="user-id-input">
+                <div class="form-group">
+                    <label for="user-name">Full Name</label>
+                    <div class="input-wrapper">
+                        <i class="fa-regular fa-user input-icon"></i>
+                        <input type="text" id="user-name" required placeholder="e.g. Clara Oswald">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="user-email">Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="fa-regular fa-envelope input-icon"></i>
+                        <input type="email" id="user-email" required placeholder="e.g. clara@tardis.org">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="user-age">Age <span class="optional">(Optional)</span></label>
+                    <div class="input-wrapper">
+                        <i class="fa-regular fa-calendar input-icon"></i>
+                        <input type="number" id="user-age" min="0" max="150" placeholder="e.g. 26">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="cancel-modal-btn" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" id="submit-modal-btn" class="btn btn-primary">Save User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="modal-overlay">
+        <div class="glass-panel modal-content delete-modal-content animate-slide-up">
+            <div class="delete-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+            <h2>Confirm Deletion</h2>
+            <p>Are you sure you want to permanently delete <strong id="delete-user-name">this user</strong>? This action is irreversible.</p>
+            <div class="modal-actions delete-actions">
+                <button type="button" id="cancel-delete-btn" class="btn btn-secondary">Cancel</button>
+                <button type="button" id="confirm-delete-btn" class="btn btn-danger">Yes, Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Vanilla Javascript Logic -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
